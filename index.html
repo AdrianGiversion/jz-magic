@@ -2,528 +2,91 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>OSLO · 纸上魔法大作战 | Paper Magic Arena</title>
-  <meta name="description" content="源自一幅充满想象力的儿童手绘画作：四支彩笔、六颗魔法球、1-2-3-4纸偶队长与六枚镭射怪兽贴纸苏醒的温暖纸上魔法对战游戏。" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>OSLO · 纸上魔法 A4 玩具屋 &amp; 魔法对战 | JZ-MAGIC</title>
+  <meta name="description" content="严格忠实于一张手绘 A4 画作的 1:1 空间布局：支持「Pok Pok 风格幼儿奇趣玩具屋」与「一屏完成全部玩法的 A4 纸上魔法对战」双模式，专为 iPad 与桌面端一屏体验打造。" />
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;700;900&family=Patrick+Hand&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+SC:wght@500;700;900&family=Patrick+Hand&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./css/style.css" />
 </head>
 <body>
-  <!-- Sunlit Marble Desk Environment -->
-  <div class="marble-desk" id="app-root">
-    <!-- Floating Tactile Desk Utility Bar -->
-    <header class="desk-bar" role="banner">
-      <div class="desk-bar-left">
-        <button id="btn-home" class="paper-pill hidden" type="button" aria-label="Home">
-          <span class="pill-icon">🏠</span>
-          <span data-i18n="backHome">返回画纸</span>
+  <!-- Single-Screen Locked Sunlit Marble Tabletop (Zero Scroll, iPad-First!) -->
+  <div class="desk-stage" id="desk-stage">
+    <!-- Minimal Pok Pok Style Floating Desk Bar -->
+    <header class="desk-toolbar" role="banner">
+      <!-- Dual-Version Mode Switcher -->
+      <nav class="mode-switcher" role="tablist" aria-label="Game Version Switcher">
+        <button id="btn-mode-pokpok" class="mode-tab active" role="tab" aria-selected="true" type="button">
+          <span class="tab-emoji">🧸</span>
+          <span class="tab-text" data-i18n="modePokPok">幼儿奇趣版 · Pok Pok</span>
         </button>
-        <div class="brand-stamp" id="brand-stamp">
-          <span class="stamp-oslo">OSLO</span>
-          <span class="stamp-vs">VS</span>
-          <span class="stamp-tag">JZ-MAGIC</span>
-        </div>
-      </div>
+        <button id="btn-mode-arena" class="mode-tab" role="tab" aria-selected="false" type="button">
+          <span class="tab-emoji">⚔️</span>
+          <span class="tab-text" data-i18n="modeArena">魔法对战版 · A4 Arena</span>
+        </button>
+      </nav>
 
-      <div class="desk-bar-right">
-        <button id="btn-difficulty" class="paper-pill pill-cozy" type="button" title="Toggle Cozy / Hero Mode">
-          <span class="pill-icon">🌤️</span>
-          <span id="difficulty-label">温柔模式</span>
+      <!-- Tactile Utility Tokens -->
+      <div class="desk-tools">
+        <button id="btn-tidy" class="tool-pill" type="button" title="Tidy stickers & orbs">
+          <span>🧹</span>
+          <span class="tool-label" data-i18n="tidyBtn">归位</span>
         </button>
-        <button id="btn-sfx" class="paper-pill" type="button" aria-pressed="true">
-          <span class="pill-icon" id="sfx-icon">🔊</span>
-          <span id="sfx-label" class="hide-sm">音效开</span>
+        <button id="btn-difficulty" class="tool-pill pill-cozy hidden" type="button" title="Toggle Cozy / Hero">
+          <span id="diff-emoji">🌤️</span>
+          <span class="tool-label" id="diff-label">温柔</span>
         </button>
-        <button id="btn-bgm" class="paper-pill" type="button" aria-pressed="false">
-          <span class="pill-icon" id="bgm-icon">🎵</span>
-          <span id="bgm-label" class="hide-sm">音乐关</span>
+        <button id="btn-xray" class="tool-pill" type="button" aria-pressed="false" title="Overlay Original Drawing">
+          <span>🖼️</span>
+          <span class="tool-label" data-i18n="xrayBtn">原画透视</span>
         </button>
-        <button id="btn-motion" class="paper-pill" type="button" aria-pressed="false" title="Reduce Motion">
-          <span class="pill-icon">✨</span>
-          <span class="hide-md" data-i18n="reduceMotion">柔光护眼</span>
-        </button>
-        <button id="btn-lang" class="paper-pill pill-lang" type="button">EN</button>
+        <button id="btn-sfx" class="tool-pill pill-icon-only" type="button" aria-pressed="true" aria-label="Toggle Sound">🔊</button>
+        <button id="btn-bgm" class="tool-pill pill-icon-only" type="button" aria-pressed="false" aria-label="Toggle Music">🎵</button>
+        <button id="btn-lang" class="tool-pill pill-lang" type="button">EN</button>
       </div>
     </header>
 
-    <!-- The Living Hand-Drawn A4 Paper Sheet (with authentic left-margin torn notch!) -->
-    <main class="paper-sheet" id="paper-sheet">
-      <!-- Subtle corner tape / torn notch SVG decoration -->
-      <div class="paper-notch" aria-hidden="true"></div>
-      <div class="paper-tape tape-top-right" aria-hidden="true"></div>
+    <!-- The Exact 297:210 Landscape A4 Paper Sheet (Locked Inside 1 Viewport!) -->
+    <main class="a4-sheet" id="a4-sheet" aria-label="Interactive A4 Magic Paper">
+      <!-- Authentic torn left notch matching photo-1.jpg -->
+      <div class="a4-torn-notch" aria-hidden="true"></div>
 
-      <!-- ==================== SCREEN 1: STORYBOOK HOME ==================== -->
-      <section id="screen-home" class="screen active" aria-labelledby="home-title">
-        <div class="home-layout">
-          <div class="home-hero">
-            <div class="drawn-flag-row">
-              <!-- Authentic hand-drawn Oslo pink cross flag SVG -->
-              <svg class="mini-oslo-flag" viewBox="0 0 84 62" aria-hidden="true">
-                <path d="M10 58 L14 8" stroke="#E86F8C" stroke-width="3.4" stroke-linecap="round"/>
-                <path d="M14 10 Q42 4 74 12 L70 42 Q42 35 12 42 Z" fill="#FFF3F6" stroke="#E86F8C" stroke-width="3" stroke-linejoin="round"/>
-                <path d="M32 8 L30 40" stroke="#E86F8C" stroke-width="3.2" stroke-linecap="round"/>
-                <path d="M13 25 Q42 19 72 26" stroke="#E86F8C" stroke-width="3.2" stroke-linecap="round"/>
-              </svg>
-              <span class="story-tag" data-i18n="storyIntroBadge">✨ 源自一幅充满魔力的手绘画</span>
-            </div>
+      <!-- Optional 1:1 X-Ray Original Drawing Photo Underlay/Overlay -->
+      <img
+        id="xray-photo"
+        class="xray-photo"
+        src="./assets/original-drawing.jpg"
+        alt="Original hand-drawn A4 painting"
+        draggable="false"
+      />
 
-            <h1 id="home-title" class="hero-title" data-i18n="appTitle">OSLO · 纸上魔法大作战</h1>
-            <p class="hero-subtitle" data-i18n="appSubtitle">一张画纸、四支彩笔、六枚闪亮贴纸苏醒的童话战场</p>
-            <p class="hero-story" data-i18n="storyHook">
-              在阳光洒满的大理石桌面上，调皮的「皇冠小墨团」因为嫉妒闪亮的镭射贴纸，用墨水梯子把 6 位怪兽困住了！唤醒画纸中央的「1-2-3-4 OSLO 小队长」，用蓝、粉、红 6 颗魔法球和弹反网格，驱散坏心情、和所有贴纸交朋友吧！
-            </p>
+      <!-- Unified High-DPI Interactive A4 Canvas (1400 x 990 logical coordinates) -->
+      <canvas id="a4-canvas" aria-label="OSLO Paper Magic Interactive A4 Canvas"></canvas>
 
-            <!-- Primary Storybook Action Buttons -->
-            <div class="home-actions">
-              <button id="btn-start-story" class="sketch-btn btn-primary btn-lg" type="button">
-                <span class="btn-emoji">⚔️</span>
-                <span id="start-story-text" data-i18n="playStory">开始 6 关贴纸大冒险</span>
-              </button>
-              <button id="btn-start-2p" class="sketch-btn btn-rose" type="button">
-                <span class="btn-emoji">🤝</span>
-                <span data-i18n="play2P">亲子双人同屏 VS</span>
-              </button>
-            </div>
+      <!-- Gentle First-Touch Pok Pok Whisper (auto-hides on first interaction!) -->
+      <div id="pokpok-whisper" class="pokpok-whisper" aria-live="polite">
+        <span data-i18n="pokpokHint">✨ 戳一戳、弹拨黑网、拖动彩球混色、撕下贴纸一起玩吧！</span>
+      </div>
 
-            <div class="home-secondary-actions">
-              <button id="btn-open-blueprint" class="sketch-btn btn-soft" type="button">
-                <span>🖼️</span>
-                <span data-i18n="openBlueprint">原画灵感对照</span>
-              </button>
-              <button id="btn-open-studio" class="sketch-btn btn-soft" type="button">
-                <span>🖍️</span>
-                <span data-i18n="openStudio">贴纸涂鸦工坊</span>
-              </button>
-              <button id="btn-open-album" class="sketch-btn btn-soft" type="button">
-                <span>🌟</span>
-                <span data-i18n="openAlbum">我的贴纸簿</span>
-                <span class="album-badge" id="home-album-count">0/6</span>
-              </button>
-              <button id="btn-open-guide" class="sketch-btn btn-soft" type="button">
-                <span>📖</span>
-                <span data-i18n="howToTitle">3 秒上手指南</span>
-              </button>
-            </div>
-          </div>
+      <!-- Slim Single-Line Guidance Banner (Battle Mode Only, docked gently at top edge) -->
+      <div id="arena-hud-banner" class="arena-hud-banner hidden" role="status" aria-live="polite">
+        <span class="banner-dot"></span>
+        <span id="arena-banner-text">选 2 颗彩球 → 点红格 1-4 瞄准发射！</span>
+      </div>
 
-          <!-- Right Side: Interactive Living Preview of the Drawing! -->
-          <div class="home-showcase">
-            <div class="showcase-paper-card">
-              <!-- Live Animated OSLO 1-2-3-4 Mascot + 6 Orbs + 6 Stickers Showcase -->
-              <div class="showcase-top-row">
-                <div class="mini-orbs-rack" aria-label="6 Magic Orbs">
-                  <span class="mini-orb orb-blue"></span>
-                  <span class="mini-orb orb-blue"></span>
-                  <span class="mini-orb orb-pink"></span>
-                  <span class="mini-orb orb-pink"></span>
-                  <span class="mini-orb orb-red"></span>
-                  <span class="mini-orb orb-red"></span>
-                  <div class="mini-pink-grid" aria-hidden="true"></div>
-                </div>
-                <div class="mini-oslo-vs-list" aria-hidden="true">
-                  <div>OSLO <span class="vs-pink">VS</span> ○</div>
-                  <div>OSLO <span class="vs-pink">VS</span> ◇</div>
-                  <div>OSLO <span class="vs-pink">VS</span> ○</div>
-                  <div>OSLO <span class="vs-pink">VS</span> ○</div>
-                  <div>OSLO <span class="vs-pink">VS</span> ○</div>
-                  <div>OSLO <span class="vs-pink">VS</span> ○</div>
-                </div>
-              </div>
-
-              <div class="showcase-center">
-                <!-- Interactive bouncy OSLO 1-2-3-4 Paper Guardian SVG -->
-                <div class="home-oslo-mascot" id="home-oslo-mascot" title="Click OSLO!">
-                  <svg viewBox="0 0 190 215" class="oslo-hero-svg">
-                    <!-- Arms -->
-                    <path d="M50 96 Q24 106 14 126" stroke="#1F1D24" stroke-width="5" stroke-linecap="round" fill="none" class="oslo-arm-l"/>
-                    <path d="M140 96 Q166 106 176 126" stroke="#1F1D24" stroke-width="5" stroke-linecap="round" fill="none" class="oslo-arm-r"/>
-                    <!-- Legs -->
-                    <path d="M62 110 Q48 158 34 196" stroke="#1F1D24" stroke-width="5" stroke-linecap="round" fill="none"/>
-                    <path d="M128 110 Q142 158 156 196" stroke="#1F1D24" stroke-width="5" stroke-linecap="round" fill="none"/>
-                    <!-- 1-2-3-4 Head -->
-                    <path d="M48 16 Q95 10 142 18 L140 98 Q95 102 50 98 Z" fill="#FFFDF7" stroke="#1F1D24" stroke-width="5" stroke-linejoin="round"/>
-                    <line x1="95" y1="14" x2="95" y2="99" stroke="#1F1D24" stroke-width="4.2" stroke-linecap="round"/>
-                    <line x1="49" y1="57" x2="141" y2="57" stroke="#1F1D24" stroke-width="4.2" stroke-linecap="round"/>
-                    <text x="71" y="45" font-family="'Fredoka',sans-serif" font-size="28" font-weight="700" fill="#1F1D24" text-anchor="middle">1</text>
-                    <text x="118" y="45" font-family="'Fredoka',sans-serif" font-size="28" font-weight="700" fill="#1B7FC4" text-anchor="middle">2</text>
-                    <text x="71" y="87" font-family="'Fredoka',sans-serif" font-size="28" font-weight="700" fill="#E86F8C" text-anchor="middle">3</text>
-                    <text x="118" y="87" font-family="'Fredoka',sans-serif" font-size="28" font-weight="700" fill="#D63B3B" text-anchor="middle">4</text>
-                    <!-- 16-Dot Constellation Chest -->
-                    <rect x="64" y="102" width="62" height="50" rx="5" fill="#FFF8F0" stroke="#1F1D24" stroke-width="4"/>
-                    <g stroke="#E86F8C" stroke-width="2.6" opacity="0.85">
-                      <line x1="66" y1="104" x2="124" y2="150"/>
-                      <line x1="124" y1="104" x2="66" y2="150"/>
-                      <line x1="95" y1="102" x2="95" y2="152"/>
-                      <line x1="64" y1="127" x2="126" y2="127"/>
-                    </g>
-                    <g fill="#1F1D24">
-                      <circle cx="74" cy="112" r="3.4"/><circle cx="88" cy="112" r="3.4"/><circle cx="102" cy="112" r="3.4"/><circle cx="116" cy="112" r="3.4"/>
-                      <circle cx="74" cy="127" r="3.4"/><circle cx="88" cy="127" r="3.4"/><circle cx="102" cy="127" r="3.4"/><circle cx="116" cy="127" r="3.4"/>
-                      <circle cx="74" cy="142" r="3.4"/><circle cx="88" cy="142" r="3.4"/><circle cx="102" cy="142" r="3.4"/><circle cx="116" cy="142" r="3.4"/>
-                    </g>
-                    <!-- Red 8-Ray Star Core -->
-                    <rect x="64" y="158" width="62" height="44" rx="4" fill="#FFF3F3" stroke="#D63B3B" stroke-width="3.6"/>
-                    <g stroke="#D63B3B" stroke-width="3.4" stroke-linecap="round">
-                      <line x1="95" y1="160" x2="95" y2="200"/>
-                      <line x1="66" y1="180" x2="124" y2="180"/>
-                      <line x1="68" y1="162" x2="122" y2="198"/>
-                      <line x1="122" y1="162" x2="68" y2="198"/>
-                    </g>
-                  </svg>
-                  <div class="combo-ribbon-pill">6x ✨</div>
-                </div>
-
-                <!-- Vertical preview of the 6 holographic stickers in their drawn black ladder! -->
-                <div class="home-sticker-ladder" id="home-sticker-ladder" aria-label="6 Monster Stickers"></div>
-              </div>
-            </div>
-          </div>
+      <!-- Compact In-Sheet Result Card (Battle Mode Victory / Finale / Defeat — stays inside A4!) -->
+      <div id="sheet-overlay" class="sheet-overlay hidden" role="dialog" aria-modal="true">
+        <div class="sheet-modal-card" id="sheet-modal-card">
+          <div id="sheet-modal-body"></div>
         </div>
-      </section>
-
-      <!-- ==================== SCREEN 2: OSLO VS 6-STAGE CAMPAIGN MAP ==================== -->
-      <section id="screen-map" class="screen" aria-labelledby="map-title">
-        <div class="section-header">
-          <div>
-            <h2 id="map-title" class="section-title" data-i18n="chooseStage">选择 OSLO VS 关卡</h2>
-            <p class="section-sub">
-              <span data-i18n="befriendedCount">已结交贴纸伙伴</span>:
-              <strong id="map-progress-count">0 / 6</strong>
-            </p>
-          </div>
-          <div class="map-header-badges">
-            <span class="marker-badge badge-pink">OSLO VS ○ / ◇</span>
-            <button id="btn-map-album" class="sketch-btn btn-soft btn-sm" type="button">
-              <span>🌟</span><span data-i18n="openAlbum">我的贴纸簿</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="campaign-ladder-grid" id="campaign-ladder-grid">
-          <!-- Populated dynamically with the 6 OSLO VS rows & stickers -->
-        </div>
-      </section>
-
-      <!-- ==================== SCREEN 3: LIVE PAPER BATTLE ARENA ==================== -->
-      <section id="screen-battle" class="screen" aria-label="Paper Magic Battle Arena">
-        <!-- Top Compact Battle HUD matching the drawing's top zones -->
-        <div class="battle-top-hud">
-          <!-- Left: Oslo Flag & Stage Info + HP(100) / Sparks(60) / Combo(6x) -->
-          <div class="hud-player-strip">
-            <div class="stage-flag-chip">
-              <span class="flag-glyph">🚩</span>
-              <span id="battle-stage-label">OSLO VS #1 ○</span>
-            </div>
-            <div class="drawn-stat-bubble bubble-hp">
-              <span class="stat-tag" data-i18n="hpLabel">体力</span>
-              <span class="stat-val" id="hud-player-hp">100</span>
-              <span class="stat-max">/100</span>
-            </div>
-            <div class="drawn-stat-bubble bubble-shield hidden" id="hud-shield-wrap">
-              <span class="stat-tag">🛡️</span>
-              <span class="stat-val" id="hud-player-shield">0</span>
-            </div>
-            <div class="drawn-stat-bubble bubble-sparks">
-              <span class="stat-tag" data-i18n="sparkLabel">火花</span>
-              <span class="stat-val" id="hud-player-sparks">20</span>
-              <span class="stat-max">/60</span>
-            </div>
-            <div class="drawn-stat-bubble bubble-combo" id="hud-combo-bubble">
-              <span class="combo-num" id="hud-combo-val">1x</span>
-            </div>
-          </div>
-
-          <!-- Right: Enemy Name, HP Bar & 6-Stage Mini OSLO VS Dots -->
-          <div class="hud-enemy-strip">
-            <div class="enemy-hud-info">
-              <div class="enemy-hud-name-row">
-                <span class="enemy-name" id="hud-enemy-name">ARMORED KNIGHT</span>
-                <span class="enemy-hp-text" id="hud-enemy-hp-text">78 / 78</span>
-              </div>
-              <div class="marker-hp-bar">
-                <div class="marker-hp-fill" id="hud-enemy-hp-fill" style="width:100%"></div>
-              </div>
-            </div>
-            <div class="mini-ladder-progress" id="battle-ladder-dots" aria-label="Stage progress"></div>
-          </div>
-        </div>
-
-        <!-- Prompt Banner (Always super clear, warm, instant guidance) -->
-        <div class="battle-prompt-bar" id="battle-prompt-bar" role="status" aria-live="polite">
-          <span class="prompt-dot"></span>
-          <span id="battle-prompt-text">1. 点选 2 颗魔法球，再点敌方红格 1-4 瞄准发射！</span>
-        </div>
-
-        <!-- Main Interactive Arena Stage -->
-        <div class="battle-stage-grid">
-          <!-- LEFT COLUMN: 6-Orb Alchemy Card (Blue/Pink/Red) + Pink 3x9 Charge Bar -->
-          <aside class="orb-card-panel">
-            <div class="orb-card-header">
-              <span class="panel-title" data-i18n="orbPaletteTitle">6 颗魔法球 · 双球炼金</span>
-              <button id="btn-clear-orbs" class="tiny-link-btn hidden" type="button" data-i18n="clearSelection">重选</button>
-            </div>
-
-            <div class="six-orbs-grid" id="six-orbs-grid" role="group" aria-label="6 Colored Magic Orbs">
-              <!-- 6 orbs rendered via JS: 2 blue, 2 pink, 2 red -->
-            </div>
-
-            <!-- Live Alchemy Recipe Preview Card -->
-            <div class="recipe-preview" id="recipe-preview">
-              <div class="recipe-name" id="recipe-name" data-i18n="recipeHint">点选任意 2 颗彩球组合魔法</div>
-              <div class="recipe-desc" id="recipe-desc">🔵 冰冻 · 🌸 治愈 · 🔴 烈焰 · 混色炼金！</div>
-            </div>
-
-            <!-- Authentic Pink 3x9 Charge Grid beneath the 6 orbs! -->
-            <div class="pink-charge-grid" id="pink-charge-grid" aria-label="Magic Charge Grid"></div>
-          </aside>
-
-          <!-- CENTER: Living Hand-Drawn Ink Canvas (OSLO Guardian + Checkered Net + Projectiles + Ink-Blot + Active Monster) -->
-          <div class="arena-canvas-wrap" id="arena-canvas-wrap">
-            <canvas id="battle-canvas" width="720" height="440"></canvas>
-
-            <!-- Interactive Overlay: Active Monster Speech Bubble -->
-            <div class="monster-speech-bubble hidden" id="monster-speech-bubble"></div>
-
-            <!-- Interactive Overlay: Defend 1-2-3-4 Quick Pad (appears during Monster Attack phase!) -->
-            <div class="defend-quad-overlay hidden" id="defend-quad-overlay">
-              <button class="defend-q-btn" data-q="1" type="button">1</button>
-              <button class="defend-q-btn" data-q="2" type="button">2</button>
-              <button class="defend-q-btn" data-q="3" type="button">3</button>
-              <button class="defend-q-btn" data-q="4" type="button">4</button>
-            </div>
-
-            <!-- Interactive Overlay: Timing Tap Button (mobile + mouse super easy!) -->
-            <button class="timing-tap-overlay hidden" id="timing-tap-btn" type="button">
-              <span class="timing-ring-label">✨ TAP / SPACE!</span>
-            </button>
-
-            <!-- Interactive Overlay: Red 8-Ray Star Core Ultimate Button -->
-            <button id="btn-starburst" class="starburst-fab" type="button" disabled>
-              <svg viewBox="0 0 60 44" class="star-flag-icon" aria-hidden="true">
-                <rect x="3" y="3" width="54" height="38" rx="4" fill="#FFF3F3" stroke="#D63B3B" stroke-width="3.2"/>
-                <g stroke="#D63B3B" stroke-width="3" stroke-linecap="round">
-                  <line x1="30" y1="4" x2="30" y2="40"/>
-                  <line x1="4" y1="22" x2="56" y2="22"/>
-                  <line x1="6" y1="6" x2="54" y2="38"/>
-                  <line x1="54" y1="6" x2="6" y2="38"/>
-                </g>
-              </svg>
-              <div class="starburst-fab-text">
-                <span class="sb-label" data-i18n="starburstTitle">红星核心</span>
-                <span class="sb-count" id="starburst-dots-count">0/16</span>
-              </div>
-            </button>
-          </div>
-
-          <!-- RIGHT COLUMN: Enemy Red 1-2-3-4 Aim Grid + Active Sticker Portrait -->
-          <aside class="enemy-grid-panel">
-            <div class="enemy-sticker-stage" id="enemy-sticker-stage">
-              <!-- Active holographic sticker SVG injected here -->
-            </div>
-
-            <div class="red-grid-title">
-              <span class="red-grid-badge">RED 1·2·3·4</span>
-              <span class="grid-sub-hint" id="grid-legend-hint">⭐ 破绽 · 🛡️ 盾</span>
-            </div>
-
-            <!-- The Iconic Red 1 | 2 / 3 | 4 Grid from Bottom-Right of the Painting! -->
-            <div class="red-quad-grid" id="red-quad-grid" role="group" aria-label="Target Red 1 2 3 4 Quadrants">
-              <button class="red-q-btn" data-q="1" type="button">
-                <span class="q-num">1</span>
-                <span class="q-marker"></span>
-              </button>
-              <button class="red-q-btn" data-q="2" type="button">
-                <span class="q-num">2</span>
-                <span class="q-marker"></span>
-              </button>
-              <button class="red-q-btn" data-q="3" type="button">
-                <span class="q-num">3</span>
-                <span class="q-marker"></span>
-              </button>
-              <button class="red-q-btn" data-q="4" type="button">
-                <span class="q-num">4</span>
-                <span class="q-marker"></span>
-              </button>
-            </div>
-          </aside>
-        </div>
-
-        <!-- Bottom Ally Sticker Dock (Befriended stickers peel & jump into battle!) -->
-        <div class="ally-dock-bar">
-          <div class="ally-dock-label">
-            <span>🌟</span>
-            <span data-i18n="allyDockTitle">贴纸伙伴（消耗 20 火花召唤）</span>
-          </div>
-          <div class="ally-stickers-row" id="ally-stickers-row">
-            <span class="ally-empty-msg" data-i18n="allyEmpty">赢得首场对决后，贴纸伙伴会跳到这里帮你！</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- ==================== SCREEN 4: 2P FAMILY HOTSEAT DUEL ==================== -->
-      <section id="screen-2p" class="screen" aria-labelledby="p2-title">
-        <div class="section-header">
-          <div>
-            <h2 id="p2-title" class="section-title" data-i18n="p2Title">亲子双人同屏 · OSLO VS 好友</h2>
-            <p class="section-sub" data-i18n="p2Sub">黑格 1-2-3-4（OSLO）对战 红格 1-2-3-4（怪兽队长）！轮流秘密选球与攻防，猜中破绽即暴击！</p>
-          </div>
-          <div class="p2-fighter-picker">
-            <span data-i18n="p2PickFighter">2P 选择出战贴纸</span>
-            <div class="p2-mini-fighters" id="p2-mini-fighters"></div>
-          </div>
-        </div>
-
-        <div class="p2-arena">
-          <!-- Scoreboard -->
-          <div class="p2-scoreboard">
-            <div class="p2-card p2-p1-card">
-              <div class="p2-name">1P · OSLO (黑格 1-4)</div>
-              <div class="marker-hp-bar"><div class="marker-hp-fill fill-blue" id="p2-hp1-bar" style="width:100%"></div></div>
-              <div class="p2-hp-num" id="p2-hp1-num">100 / 100</div>
-            </div>
-            <div class="p2-vs-badge">VS</div>
-            <div class="p2-card p2-p2-card">
-              <div class="p2-name" id="p2-name2">2P · ARMORED KNIGHT (红格 1-4)</div>
-              <div class="marker-hp-bar"><div class="marker-hp-fill" id="p2-hp2-bar" style="width:100%"></div></div>
-              <div class="p2-hp-num" id="p2-hp2-num">100 / 100</div>
-            </div>
-          </div>
-
-          <div class="p2-turn-banner" id="p2-turn-banner">轮到 1P · OSLO（黑格）出招！</div>
-
-          <!-- Secret Pick Panels -->
-          <div class="p2-controls-row" id="p2-controls-row">
-            <div class="p2-panel">
-              <h3 class="p2-step-title" id="p2-orb-heading">选择 2 颗魔法球</h3>
-              <div class="p2-orbs" id="p2-orbs"></div>
-              <div class="p2-recipe-chip" id="p2-recipe-chip">—</div>
-            </div>
-
-            <div class="p2-panel">
-              <h3 class="p2-step-title" id="p2-quad-heading">选择 1-2-3-4 阵位</h3>
-              <div class="p2-quad-grid" id="p2-quad-grid">
-                <button class="p2-q-btn" data-q="1" type="button">1</button>
-                <button class="p2-q-btn" data-q="2" type="button">2</button>
-                <button class="p2-q-btn" data-q="3" type="button">3</button>
-                <button class="p2-q-btn" data-q="4" type="button">4</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="p2-action-row">
-            <button id="btn-p2-confirm" class="sketch-btn btn-primary btn-lg" type="button" disabled data-i18n="p2Confirm">锁好魔法，交给对方！</button>
-            <button id="btn-p2-rematch" class="sketch-btn btn-rose btn-lg hidden" type="button" data-i18n="p2Rematch">再来一局！</button>
-          </div>
-
-          <div class="p2-clash-log" id="p2-clash-log"></div>
-        </div>
-      </section>
-
-      <!-- ==================== SCREEN 5: ORIGINAL DRAWING BLUEPRINT EXPLORER ==================== -->
-      <section id="screen-blueprint" class="screen" aria-labelledby="blueprint-title">
-        <div class="section-header">
-          <div>
-            <h2 id="blueprint-title" class="section-title" data-i18n="blueprintTitle">原画魔法对照馆</h2>
-            <p class="section-sub" data-i18n="blueprintSub">点击原画上发光的魔法圆点，看看小画家的每一笔是如何变成游戏的！</p>
-          </div>
-        </div>
-
-        <div class="blueprint-layout">
-          <div class="blueprint-photo-frame" id="blueprint-photo-frame">
-            <img src="./assets/original-drawing.jpg" alt="Original hand-drawn game blueprint with 6 monster stickers, OSLO VS list, 1-2-3-4 grid, and 6 colored orbs" class="blueprint-img" />
-            <div class="blueprint-hotspots" id="blueprint-hotspots"></div>
-          </div>
-
-          <div class="blueprint-lore-panel">
-            <div class="lore-card" id="blueprint-lore-card">
-              <div class="lore-badge">✨ MAGIC BLUEPRINT</div>
-              <h3 class="lore-title" id="lore-title">点击原画光点探索</h3>
-              <p class="lore-text" id="lore-text" data-i18n="blueprintDefault">点击原画上的任意光点，解锁它的「纸上魔法档案」 ✨</p>
-            </div>
-
-            <div class="blueprint-hotspot-pills" id="blueprint-hotspot-pills"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ==================== SCREEN 6: PAPER & STICKER STUDIO ==================== -->
-      <section id="screen-studio" class="screen" aria-labelledby="studio-title">
-        <div class="section-header">
-          <div>
-            <h2 id="studio-title" class="section-title" data-i18n="studioTitle">贴纸涂鸦工坊</h2>
-            <p class="section-sub" data-i18n="studioSub">使用原画同款四支彩笔（黑、粉、红、蓝）自由创作，还能拖放已收集的闪亮贴纸并保存作品！</p>
-          </div>
-          <div class="studio-top-actions">
-            <button id="studio-undo" class="sketch-btn btn-soft btn-sm" type="button">↩️ <span data-i18n="studioUndo">撤销</span></button>
-            <button id="studio-clear" class="sketch-btn btn-soft btn-sm" type="button">📄 <span data-i18n="studioClear">换一张新画纸</span></button>
-            <button id="studio-save" class="sketch-btn btn-primary btn-sm" type="button">💾 <span data-i18n="studioSave">保存我的画作 PNG</span></button>
-          </div>
-        </div>
-
-        <div class="studio-workspace">
-          <!-- Left Tool Tray: Original 4 Markers + Brush Sizes + Drawing Stamps -->
-          <div class="studio-tools-col">
-            <div class="tool-group">
-              <div class="tool-group-label" data-i18n="studioToolPen">彩笔画笔</div>
-              <div class="marker-swatches" id="studio-colors">
-                <button class="marker-swatch active" data-color="#1F1D24" style="--swatch:#1F1D24" title="Charcoal Black" type="button"></button>
-                <button class="marker-swatch" data-color="#E86F8C" style="--swatch:#E86F8C" title="Rose Pink" type="button"></button>
-                <button class="marker-swatch" data-color="#D63B3B" style="--swatch:#D63B3B" title="Crimson Red" type="button"></button>
-                <button class="marker-swatch" data-color="#1B7FC4" style="--swatch:#1B7FC4" title="Nordic Blue" type="button"></button>
-                <button class="marker-swatch" data-color="#F0B429" style="--swatch:#F0B429" title="Moon Gold" type="button"></button>
-                <button class="marker-swatch" data-color="#3A9A4E" style="--swatch:#3A9A4E" title="Moss Green" type="button"></button>
-              </div>
-              <div class="brush-sizes" id="studio-sizes">
-                <button class="size-dot" data-size="4" type="button" aria-label="Thin"><span></span></button>
-                <button class="size-dot active" data-size="9" type="button" aria-label="Medium"><span></span></button>
-                <button class="size-dot" data-size="18" type="button" aria-label="Thick"><span></span></button>
-              </div>
-            </div>
-
-            <div class="tool-group">
-              <div class="tool-group-label" data-i18n="studioStampsTitle">原画同款符号印章</div>
-              <div class="stamp-buttons" id="studio-stamps">
-                <button class="stamp-btn" data-stamp="grid1234" type="button">1|2 / 3|4</button>
-                <button class="stamp-btn" data-stamp="oslo_vs" type="button">OSLO VS</button>
-                <button class="stamp-btn" data-stamp="star_flag" type="button">✴ 红星旗</button>
-                <button class="stamp-btn" data-stamp="combo6x" type="button">6x ✨</button>
-                <button class="stamp-btn" data-stamp="crown" type="button">👑 皇冠</button>
-              </div>
-            </div>
-
-            <div class="tool-group">
-              <div class="tool-group-label" data-i18n="studioStickersTitle">点击贴纸盖到画纸上（可拖动）</div>
-              <div class="studio-sticker-tray" id="studio-sticker-tray"></div>
-            </div>
-          </div>
-
-          <!-- Center Studio Drawing Sheet -->
-          <div class="studio-canvas-shell">
-            <canvas id="studio-canvas" width="840" height="560"></canvas>
-          </div>
-        </div>
-      </section>
-
-      <!-- ==================== SCREEN 7: HOLOGRAPHIC STICKER ALBUM ==================== -->
-      <section id="screen-album" class="screen" aria-labelledby="album-title">
-        <div class="section-header">
-          <div>
-            <h2 id="album-title" class="section-title" data-i18n="albumTitle">闪亮镭射贴纸簿</h2>
-            <p class="section-sub" data-i18n="albumSub">每一枚贴纸都源自原画黑梯上的珍藏，点击可听它的心情寄语。</p>
-          </div>
-        </div>
-        <div class="album-grid" id="album-grid"></div>
-      </section>
+      </div>
     </main>
 
-    <!-- ==================== MODAL: BATTLE RESULT / STORYBOOK FINALE / GUIDE ==================== -->
-    <div class="modal-backdrop hidden" id="modal-backdrop" role="dialog" aria-modal="true">
-      <div class="modal-paper-card" id="modal-card">
-        <div id="modal-content"></div>
-      </div>
+    <!-- Portrait Phone Gentle Orientation Tip (hidden on landscape & desktop/iPad!) -->
+    <div class="portrait-tip" aria-hidden="true">
+      <span data-i18n="portraitTip">📱 横屏或使用 iPad 体验完整 A4 画纸魔法！</span>
     </div>
   </div>
 
